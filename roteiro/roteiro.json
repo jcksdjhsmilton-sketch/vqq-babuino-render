@@ -1,0 +1,117 @@
+{
+  "titulo": "VQQ: Você tem a bunda vermelha",
+  "fps": 30,
+  "tail": 0.15,
+  "sentences": [
+    {"id": "s01", "text": "Você tem a *bunda vermelha*."},
+    {"id": "s02", "text": "Isso não é *bug*."},
+    {"id": "s03", "text": "Ela *acende* e apaga."},
+    {"id": "s04", "text": "No final eu mostro *quem liga* essa luz."},
+    {"id": "s05", "text": "Só a *fêmea* tem."},
+    {"id": "s06", "text": "O macho só tem *calo*."},
+    {"id": "s07", "text": "Mesmo assim ele *surta*."},
+    {"id": "s08", "text": "Quanto *maior*, mais eles *brigam*."},
+    {"id": "s09", "text": "Só que *ninguém* aperta o botão."},
+    {"id": "s10", "text": "Dica um: *não é* o macho."},
+    {"id": "s11", "text": "Dica dois: ela *nem percebe*."},
+    {"id": "s12", "text": "Dica três: o botão é *químico*."},
+    {"id": "s13", "text": "Ela *incha* por duas semanas."},
+    {"id": "s14", "text": "E fica até *19%* mais pesada.", "tts": "E fica até dezenove por cento mais pesada."},
+    {"id": "s15", "text": "Depois *murcha* e recomeça."},
+    {"id": "s16", "text": "Próxima build: o *primo da cara azul*, *inscreve*."},
+    {"id": "s17", "text": "A pergunta certa não era *por quê*."},
+    {"id": "s18", "text": "Era *quando*."},
+    {"id": "s19", "text": "O *estrogênio* liga a luz."},
+    {"id": "s20", "text": "Vermelha: *dias férteis*."},
+    {"id": "s21", "text": "É um *outdoor*: *tô fértil*."},
+    {"id": "s22", "text": "O *babuíno* tem o anúncio mais *honesto* do servidor."},
+    {"id": "s23", "text": "Já o seu, será que *removeram*?"}
+  ],
+  "shots": [
+    {"id": "hook",    "a": "s01", "b": "s02"},
+    {"id": "blink",   "a": "s03", "b": "s03"},
+    {"id": "promise", "a": "s04", "b": "s04"},
+    {"id": "rumps",   "a": "s05", "b": "s06"},
+    {"id": "surta",   "a": "s07", "b": "s07"},
+    {"id": "fight",   "a": "s08", "b": "s08"},
+    {"id": "button",  "a": "s09", "b": "s09"},
+    {"id": "dica1",   "a": "s10", "b": "s10"},
+    {"id": "dica2",   "a": "s11", "b": "s11"},
+    {"id": "dica3",   "a": "s12", "b": "s12"},
+    {"id": "cycle",   "a": "s13", "b": "s15"},
+    {"id": "mandrill","a": "s16", "b": "s16"},
+    {"id": "twist",   "a": "s17", "b": "s18"},
+    {"id": "reveal",  "a": "s19", "b": "s21"},
+    {"id": "title",   "a": "s22", "b": "s22"},
+    {"id": "loop",    "a": "s23", "b": "s23"}
+  ],
+  "top": [
+    {"at": "s01", "name": "??????", "lv": "LV.??", "hp": 0.74, "arm": 0.40, "era": "ERA: HOJE"},
+    {"at": "s22", "name": "BABUÍNO", "lv": "LV.99", "hp": 0.96, "arm": 0.90, "era": "ERA: HOJE"},
+    {"at": "s23", "name": "??????", "lv": "LV.??", "hp": 0.74, "arm": 0.40, "era": "ERA: HOJE"}
+  ],
+  "hud": [
+    {"type": "chat", "a": "s01", "b": "s02", "lines": [
+      {"t": 0.00, "kind": "sys", "text": "[SERVIDOR] 9.999 REPORTS: BUNDA VERMELHA"},
+      {"t": 0.45, "who": "ZEBRA_01", "text": "QUEM PINTOU O BICHO?"},
+      {"t": 1.05, "who": "HIENA_01", "text": "QUEIMOU DE SOL??"},
+      {"t": 1.75, "who": "LEÃO_01", "text": "SKIN NOVA?"}
+    ]},
+    {"type": "banner", "a": "s03", "b": "s04", "kicker": "NOVA BUILD REGISTRADA", "title": "??????", "subs": [
+      {"at": "s03", "text": "STATUS: NÃO É BUG"},
+      {"at": "s04", "text": "MISSÃO: QUEM LIGA A LUZ?"}
+    ]},
+    {"type": "chat", "a": "s05", "b": "s07", "lines": [
+      {"t": 0.15, "who": "MACHO_02", "text": "INJUSTO"},
+      {"t": 1.45, "who": "MACHO_03", "text": "EU SÓ TÔ OLHANDO"},
+      {"t": 2.55, "who": "ZEBRA_01", "text": "OLHANDO??"},
+      {"t": 3.50, "kind": "sys", "text": "[SERVIDOR] MACHO_03 SURTOU"}
+    ]},
+    {"type": "panel", "a": "s08", "b": "s09", "title": "CRIAR BUILD // ??????",
+      "bar": {"label": "TAMANHO", "values": [
+        [{"at": "s08", "dt": 0.0}, 0.12], [{"atend": "s08"}, 0.88]
+      ]},
+      "rows": [
+        {"label": "CALO", "keys": [[{"t": 0}, "ON"]]},
+        {"label": "BRIGA DE MACHO", "keys": [[{"t": 0}, "OFF"], [{"at": "s08", "dt": 1.0}, "ON"]]},
+        {"label": "BOTÃO", "keys": [[{"t": 0}, "???"], [{"at": "s09", "dt": 0.1}, "OFF"]]}
+      ]},
+    {"type": "dica", "a": "s10", "b": "s10", "q": "QUEM LIGA A LUZ???", "n": 1, "hint": "NÃO É O MACHO"},
+    {"type": "dica", "a": "s11", "b": "s11", "q": "QUEM LIGA A LUZ???", "n": 2, "hint": "ELA NEM PERCEBE"},
+    {"type": "dica", "a": "s12", "b": "s12", "q": "QUEM LIGA A LUZ???", "n": 3, "hint": "O BOTÃO É QUÍMICO"},
+    {"type": "panel", "a": "s13", "b": "s15", "title": "CRIAR BUILD // ??????",
+      "bar": {"label": "TAMANHO", "values": [
+        [{"at": "s13", "dt": 0.0}, 0.12], [{"atend": "s13"}, 1.0], [{"at": "s15", "dt": 0.0}, 1.0], [{"atend": "s15"}, 0.15]
+      ]},
+      "rows": [
+        {"label": "INCHAR", "keys": [[{"t": 0}, "OFF"], [{"at": "s13", "dt": 0.2}, "ON"], [{"at": "s15", "dt": 0.4}, "OFF"]]},
+        {"label": "PESO +19%", "keys": [[{"t": 0}, "OFF"], [{"at": "s14", "dt": 0.9}, "ON"], [{"at": "s15", "dt": 0.4}, "OFF"]]},
+        {"label": "MURCHAR", "keys": [[{"t": 0}, "OFF"], [{"at": "s15", "dt": 0.4}, "ON"]]}
+      ]},
+    {"type": "timeline", "a": "s13", "b": "s15", "label": "CICLO DA BUNDA",
+      "nodes": ["DIA 1", "DIA 14", "DIA 16"],
+      "marks": [[{"at": "s13", "dt": 0.0}, 0.0], [{"atend": "s13"}, 0.5], [{"atend": "s14"}, 1.0], [{"atend": "s15"}, 1.0]]},
+    {"type": "banner", "a": "s16", "b": "s16", "kicker": "DESBLOQUEIE A PARTE 2", "title": "+ INSCREVER", "subs": [
+      {"at": "s16", "text": "PRÓXIMA BUILD: O PRIMO DA CARA AZUL"}
+    ]},
+    {"type": "banner", "a": "s17", "b": "s18", "kicker": "NOTAS DO SERVIDOR", "title": "PERGUNTA CERTA", "subs": [
+      {"at": "s17", "text": "NÃO É \"POR QUÊ?\""},
+      {"at": "s18", "text": "É \"QUANDO?\""}
+    ]},
+    {"type": "panel", "a": "s19", "b": "s21", "title": "CRIAR BUILD // ??????",
+      "bar": {"label": "TAMANHO", "values": [
+        [{"at": "s19", "dt": 0.0}, 0.15], [{"atend": "s20"}, 1.0], [{"atend": "s21"}, 1.0]
+      ]},
+      "rows": [
+        {"label": "ESTROGÊNIO", "keys": [[{"t": 0}, "OFF"], [{"at": "s19", "dt": 0.5}, "ON"]]},
+        {"label": "SINAL DE FÉRTIL", "keys": [[{"t": 0}, "OFF"], [{"at": "s20", "dt": 0.2}, "ON"]]},
+        {"label": "OUTDOOR", "keys": [[{"t": 0}, "OFF"], [{"at": "s21", "dt": 0.2}, "ON"]]}
+      ]},
+    {"type": "legend", "a": "s22", "b": "s22", "kicker": "BUILD LENDÁRIA DESBLOQUEADA", "title": "BABUÍNO",
+      "chips": ["CALO", "BUNDA VERMELHA", "OUTDOOR FÉRTIL", "LV.99"]},
+    {"type": "chat", "a": "s23", "b": "s23", "lines": [
+      {"t": 0.00, "kind": "sys", "text": "[SERVIDOR] 10.000 REPORTS: BUNDA VERMELHA"},
+      {"t": 0.50, "who": "HIENA_01", "text": "DE NOVO??"}
+    ]}
+  ]
+}
