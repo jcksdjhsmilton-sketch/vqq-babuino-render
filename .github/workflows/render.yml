@@ -1,0 +1,117 @@
+name: Render final
+
+on:
+  push:
+    paths:
+      - 'audio/*.mp3'
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: 'Samples do Cycles por quadro'
+        default: '128'
+
+concurrency:
+  group: render
+  cancel-in-progress: true
+
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    outputs:
+      chunks: ${{ steps.s.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Sync do áudio com o roteiro
+        id: s
+        run: |
+          AUDIO=$(ls audio/*.mp3 2>/dev/null | head -n1 || true)
+          if [ -z "$AUDIO" ]; then echo "::error::Suba o MP3 da voz na pasta audio/"; exit 1; fi
+          echo "Áudio: $AUDIO"
+          python scripts/sync.py --audio "$AUDIO" --out out --chunk 30
+          echo "chunks=$(python -c "import json;print(json.dumps(json.load(open('out/chunks.json'))))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sync-out
+          path: out/
+
+  render:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJson(needs.prep.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependências
+        run: |
+          pip install pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1
+      - uses: actions/download-artifact@v4
+        with:
+          name: sync-out
+          path: out
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.2.3-linux-x64
+      - name: Blender
+        run: bash scripts/get_blender.sh
+      - name: Fontes do HUD
+        run: bash scripts/get_fonts.sh
+      - name: Renderizar quadros 3D (${{ matrix.start }}-${{ matrix.end }})
+        run: |
+          "$BLENDER" -b -noaudio -P blender/scene.py -- --timeline out/timeline.json --out frames --start ${{ matrix.start }} --end ${{ matrix.end }} --samples ${{ inputs.samples || '128' }}
+      - name: HUD + vídeo do chunk
+        run: |
+          N=$(printf "%03d" ${{ matrix.i }})
+          mkdir -p chunks
+          python scripts/compose.py --timeline out/timeline.json --frames frames --mode video --start ${{ matrix.start }} --end ${{ matrix.end }} --out "chunks/chunk_$N.mp4" --crf 10 --preset slow
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.i }}
+          path: chunks/chunk_*.mp4
+
+  final:
+    needs: [prep, render]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: sync-out
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Juntar chunks + áudio
+        run: python scripts/finalize.py chunks out/timeline.json out/audio_sync.wav VQQ_babuino.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VQQ_babuino
+          path: VQQ_babuino.mp4
+      - name: Publicar em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "render-${{ github.run_number }}" VQQ_babuino.mp4 --title "VQQ Babuíno render ${{ github.run_number }}" --notes "1080x1920, 30 fps, Cycles."
