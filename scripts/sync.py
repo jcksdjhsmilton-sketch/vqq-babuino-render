@@ -164,9 +164,15 @@ def build_audio_timeline(rot, audio, outdir):
             gap = GAP_SENT if owner[i] != owner[i - 1] else GAP_INTRA
             chunks.append(b"\x00" * (int(gap * SR) * BYTES_FRAME))
             cur_t += int(gap * SR) / SR
-        i0, i1 = int((s - ps) * SR) * BYTES_FRAME, int((e + pe) * SR) * BYTES_FRAME
+        # Nunca use índice negativo: no primeiro trecho, o padding anterior
+        # ultrapassa o início do arquivo e um slice negativo descartaria o
+        # gancho inteiro ("Você tem a bunda vermelha").
+        start_t = max(0.0, s - ps)
+        end_t = min(dur, e + pe)
+        i0, i1 = int(start_t * SR) * BYTES_FRAME, int(end_t * SR) * BYTES_FRAME
         chunks.append(raw[i0:i1])
-        placed.append((cur_t + ps, cur_t + ps + (e - s), owner[i]))
+        speech_offset = s - start_t
+        placed.append((cur_t + speech_offset, cur_t + speech_offset + (e - s), owner[i]))
         cur_t += (i1 - i0) / BYTES_FRAME / SR
     out_wav = os.path.join(outdir, "audio_sync.wav")
     with wave.open(out_wav, "wb") as w:
