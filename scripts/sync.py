@@ -94,6 +94,46 @@ def spread_words(words, spans, t_extra_end=None):
     return out
 
 
+def align(speech, wts):
+    """Divide os trechos de fala em len(wts) grupos consecutivos (um por frase).
+    Custo: diferença entre a duração de fala do grupo e a esperada (proporcional ao tamanho do texto),
+    só aceitando fronteiras em pausas >= min_gap. Retorna owner[i] (índice da frase de cada trecho) ou None."""
+    n, m = len(wts), len(speech)
+    dur = [e - s for s, e in speech]
+    total = sum(dur)
+    exp = [total * w / float(sum(wts)) for w in wts]
+    pre = [0.0]
+    for d in dur:
+        pre.append(pre[-1] + d)
+    for min_gap in (0.25, 0.15, 0.0):
+        INF = float("inf")
+        f = [[INF] * (m + 1) for _ in range(n + 1)]
+        back = [[-1] * (m + 1) for _ in range(n + 1)]
+        f[0][0] = 0.0
+        for k in range(1, n + 1):
+            for i in range(k, m + 1):
+                for j in range(k - 1, i):
+                    if f[k - 1][j] == INF:
+                        continue
+                    gap = (speech[j][0] - speech[j - 1][1]) if j > 0 else 1.0
+                    if j > 0 and gap < min_gap:
+                        continue
+                    dg = pre[i] - pre[j]
+                    e = max(exp[k - 1], 0.6)
+                    c = f[k - 1][j] + ((dg - exp[k - 1]) / e) ** 2 - 0.5 * min(gap, 0.8)
+                    if c < f[k][i]:
+                        f[k][i], back[k][i] = c, j
+        if f[n][m] < INF:
+            owner, i = [0] * m, m
+            for k in range(n, 0, -1):
+                j = back[k][i]
+                for t in range(j, i):
+                    owner[t] = k - 1
+                i = j
+            return owner
+    return None
+
+
 def build_audio_timeline(rot, audio, outdir):
     sents = rot["sentences"]
     n = len(sents)
@@ -107,16 +147,8 @@ def build_audio_timeline(rot, audio, outdir):
         raw = w.readframes(w.getnframes())
 
     mode = "gaps"
-    if len(speech) >= n:
-        gaps = [speech[i + 1][0] - speech[i][1] for i in range(len(speech) - 1)]
-        order = sorted(range(len(gaps)), key=lambda i: -gaps[i])[: n - 1]
-        bounds = set(order)
-        owner, cur = [], 0
-        for i in range(len(speech)):
-            owner.append(cur)
-            if i in bounds:
-                cur += 1
-    else:
+    owner = align(speech, [sum(weights(parse_keys(x["text"]))) for x in sents]) if len(speech) >= n else None
+    if owner is None:
         mode = "proporcional"
         a, b = speech[0][0], speech[-1][1]
         speech = [(a, b)]
